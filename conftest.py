@@ -63,24 +63,26 @@ def created_courier(client, unique_courier_data):
 
 # --- НОВЫЙ Allure-хук для автоматических вложений при падении ---
 
-@pytest.fixture(autouse=True)
-def allure_diagnostic_fixture():
-    def attach_diagnostics(item):
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Прикладывает диагностику к отчёту Allure при падении теста."""
+    outcome = yield
+    report = outcome.get_result()
+
+    if report.when == "call" and report.failed:
+        if call.excinfo is not None:
+            
+            content = "".join(
+                traceback.format_exception(
+                    call.excinfo.type, call.excinfo.value, call.excinfo.tb
+                )
+            )
+        else:
+            
+            content = report.longreprtext if hasattr(report, "longreprtext") else str(report.longrepr)
+
         allure.attach(
-            name="Test metadata",
-            body=str(item.keywords),
-            attachment_type=allure.attachment_type.TEXT
+            content,
+            name=f"Диагностика падения: {item.name}",
+            attachment_type=allure.attachment_type.TEXT,
         )
-
-    yield
-
-    @pytest.hookimpl(tryfirst=True, hookwrapper=True)
-    def pytest_runtest_makereport(item, call):  
-        outcome = yield
-        report = outcome.get_result()
-        if report.failed:
-            allure.attach(
-                name="Test metadata",
-                body=str(item.keywords),
-                attachment_type=allure.attachment_type.TEXT
-            ) 
