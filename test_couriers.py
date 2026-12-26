@@ -6,6 +6,7 @@ from api_client import CourierAPIClient
 from models import CourierModel
 import allure
 import json
+import requests_mock
 
 load_dotenv()
 
@@ -50,26 +51,17 @@ class TestCourierClient:
             assert validated.id == courier_id
             assert validated.first_name == "Иван"
 
-    def test_create_courier(self, client, new_courier_data):
+    def test_create_courier(self, client, created_courier):
+        courier_id, courier_data = created_courier  
 
-        with allure.step("Подготовка данных для создания курьера"):
-            allure.attach(
-                name="Данные курьера",
-                body=json.dumps(new_courier_data, ensure_ascii=False),
-                attachment_type=allure.attachment_type.JSON
-            )
-
-        with allure.step("Отправка запроса на создание курьера"):
-            result = client.create_courier(new_courier_data)
-            allure.attach(
-                name="Ответ API",
-                body=json.dumps(result, ensure_ascii=False),
-                attachment_type=allure.attachment_type.JSON
-            )
+        with allure.step("Проверка ответа создания"):
+            assert courier_id > 0 
 
         with allure.step("Валидация модели и проверка полей"):
-            validated = CourierModel(**result)
-            assert validated.first_name == "Мария" 
+            courier_from_api = client.get_courier_by_id(courier_id)
+            validated = CourierModel(**courier_from_api)
+            assert validated.first_name == "Иван"
+            assert validated.id == courier_id 
 
     def test_update_courier(self, client, created_courier):
         """Обновление имени курьера."""
@@ -107,57 +99,60 @@ class TestCourierClient:
     # --- Негативные тесты ---
     def test_create_courier_without_required_field(self, client):
         """Создание без first_name — ошибка 400."""
-
         invalid_data = {"last_name": "Безымянный"}
 
         with allure.step("Попытка создать курьера без first_name — ошибка 400"):
-                allure.attach(
+            allure.attach(
                 name="Некорректные данные запроса",
                 body=json.dumps(invalid_data, ensure_ascii=False),
                 attachment_type=allure.attachment_type.JSON
             )
-        with pytest.raises(requests.exceptions.HTTPError) as exc_info:
 
+        with pytest.raises(requests.exceptions.HTTPError) as exc_info:
             client.create_courier(invalid_data)
 
-            allure.attach(
-                name="Текст ошибки API",
-                body=str(exc_info.value),
-                attachment_type=allure.attachment_type.TEXT
-            ) 
+
+        assert exc_info.value.response.status_code == 400
+
+        allure.attach(
+            name="Текст ошибки API",
+            body=str(exc_info.value),
+            attachment_type=allure.attachment_type.TEXT
+        ) 
 
 
     def test_update_nonexistent_courier(self, client):
         """Обновление несуществующего курьера — ошибка 404."""
-
         invalid_data = {"first_name": "Призрак"}
 
         with allure.step("Попытка изменить несуществующего курьера — ошибка 404"):
             allure.attach(
-            name="Некорректные данные запроса",
-            body=json.dumps(invalid_data, ensure_ascii=False),
-            attachment_type=allure.attachment_type.JSON
-            )            
-        with pytest.raises(requests.exceptions.HTTPError) as exc_info:
+                name="Некорректные данные запроса",
+                body=json.dumps(invalid_data, ensure_ascii=False),
+                attachment_type=allure.attachment_type.JSON
+            )
 
+        with pytest.raises(requests.exceptions.HTTPError) as exc_info:
             client.update_courier(99999, invalid_data)
 
-            allure.attach(
-                name="Текст ошибки API",
-                body=str(exc_info.value),
-                attachment_type=allure.attachment_type.TEXT
-            ) 
-    def test_http_error_404(self, client):
-        with allure.step("Выполняем запрос к stub‑сервису и ожидаем HTTPError"):
-            with pytest.raises(requests.exceptions.HTTPError) as exc_info:
+        # Проверяем, что код ошибки именно 404
+        assert exc_info.value.response.status_code == 404
 
-                client.get_courier_by_id("qwe")
+        allure.attach(
+            name="Текст ошибки API",
+            body=str(exc_info.value),
+            attachment_type=allure.attachment_type.TEXT
+        ) 
 
-        with allure.step("Проверяем детали ошибки"):
-            allure.attach(
-                name="Текст исключения HTTPError",
-                body=str(exc_info.value),
-                attachment_type=allure.attachment_type.TEXT
-            )
-        assert "404" in str(exc_info.value) 
-        assert isinstance(exc_info.value, requests.exceptions.HTTPError) 
+    def test_connection_error(self, client):
+        """Проверка обработки ошибки соединения без моков."""
+        original_url = client.base_url
+        
+        try:
+            client.base_url = "http://127.0.0.1:9999"
+
+            with allure.step("Попытка запроса к недоступному хосту — ожидаем ConnectionError"):
+                with pytest.raises(requests.exceptions.ConnectionError):
+                    client.get_courier_by_id(1)
+        finally:
+            client.base_url = original_url 

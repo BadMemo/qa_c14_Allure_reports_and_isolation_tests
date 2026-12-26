@@ -44,7 +44,6 @@ def unique_courier_data():
         "phone": phone
     }
 
-
 @pytest.fixture
 def created_courier(client, unique_courier_data):
     """
@@ -62,7 +61,6 @@ def created_courier(client, unique_courier_data):
     except Exception as e:
         print(f"Ошибка при удалении курьера {courier_id}: {e}")
 
-
 # --- НОВЫЙ Allure-хук для автоматических вложений при падении ---
 
 @pytest.fixture(autouse=True)
@@ -77,9 +75,12 @@ def allure_diagnostic_fixture():
     yield
 
     @pytest.hookimpl(tryfirst=True, hookwrapper=True)
-    def pytest_runtest_makereport(item, call):
+    def pytest_runtest_makereport(item, call):  
         outcome = yield
         report = outcome.get_result()
         if report.failed:
-            attach_diagnostics(item)
-        return report 
+            allure.attach(
+                name="Test metadata",
+                body=str(item.keywords),
+                attachment_type=allure.attachment_type.TEXT
+            ) 

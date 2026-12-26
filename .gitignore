@@ -1,0 +1,32 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Кэши и временные файлы Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Артефакты сборки
+build/
+dist/
+*.egg-info/
+
+# Allure-отчёты
+allure-results/
+allure-report/
+
+# Локальные конфиги и секреты
+.env
+local_settings.py
+credentials.json 
