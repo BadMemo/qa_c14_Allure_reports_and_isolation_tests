@@ -142,3 +142,11 @@ class TestCourierClient:
             body=str(exc_info.value),
             attachment_type=allure.attachment_type.TEXT
         ) 
+    def test_connection_error_on_unreachable_server(self):
+        """Запрос к недоступному серверу — ConnectionError."""
+        with allure.step("Попытка запроса к недоступному серверу"):
+            bad_client = CourierAPIClient("http://127.0.0.1:59999/api", "test_token_123")
+
+        with allure.step("Ожидаем ConnectionError"):
+            with pytest.raises(requests.exceptions.ConnectionError):
+                bad_client.get_courier_by_id(1)
