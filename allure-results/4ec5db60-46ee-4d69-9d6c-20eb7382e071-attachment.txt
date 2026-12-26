@@ -1,0 +1,4 @@
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:13:20] "[35m[1mPOST /api/couriers HTTP/1.1[0m" 201 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:13:20] "GET /api/couriers/6 HTTP/1.1" 200 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:13:20] "GET /api/couriers/6 HTTP/1.1" 200 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:13:20] "[35m[1mDELETE /api/couriers/6 HTTP/1.1[0m" 204 -

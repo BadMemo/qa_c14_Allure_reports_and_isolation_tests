@@ -1,0 +1,7 @@
+[32mINFO    [0m werkzeug:_internal.py:97 [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5001
+[32mINFO    [0m werkzeug:_internal.py:97 [33mPress CTRL+C to quit[0m
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:20:21] "[35m[1mPOST /api/couriers HTTP/1.1[0m" 201 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:20:21] "[35m[1mDELETE /api/couriers/3 HTTP/1.1[0m" 204 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:20:21] "[33mGET /api/couriers/3 HTTP/1.1[0m" 404 -
+[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [26/Dec/2026 15:20:21] "[33mDELETE /api/couriers/3 HTTP/1.1[0m" 404 -
