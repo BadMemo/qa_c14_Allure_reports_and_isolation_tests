@@ -1,1 +1,0 @@
-[32mINFO    [0m werkzeug:_internal.py:97 127.0.0.1 - - [25/Dec/2026 23:05:06] "[31m[1mPOST /api/couriers HTTP/1.1[0m" 400 -

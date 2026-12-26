@@ -6,7 +6,6 @@ from api_client import CourierAPIClient
 from models import CourierModel
 import allure
 import json
-import requests_mock
 
 load_dotenv()
 

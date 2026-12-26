@@ -1,2 +1,0 @@
- * Serving Flask app 'fake_api'
- * Debug mode: off
