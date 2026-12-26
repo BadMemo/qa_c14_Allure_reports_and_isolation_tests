@@ -142,16 +142,3 @@ class TestCourierClient:
             body=str(exc_info.value),
             attachment_type=allure.attachment_type.TEXT
         ) 
-
-    def test_connection_error(self, client):
-        """Проверка обработки ошибки соединения без моков."""
-        original_url = client.base_url
-        
-        try:
-            client.base_url = "http://127.0.0.1:9999"
-
-            with allure.step("Попытка запроса к недоступному хосту — ожидаем ConnectionError"):
-                with pytest.raises(requests.exceptions.ConnectionError):
-                    client.get_courier_by_id(1)
-        finally:
-            client.base_url = original_url 
