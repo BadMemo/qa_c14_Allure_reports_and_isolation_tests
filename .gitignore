@@ -27,6 +27,5 @@ allure-results/
 allure-report/
 
 # Локальные конфиги и секреты
-.env
 local_settings.py
 credentials.json 

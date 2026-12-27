@@ -142,11 +142,28 @@ class TestCourierClient:
             body=str(exc_info.value),
             attachment_type=allure.attachment_type.TEXT
         ) 
-    def test_connection_error_on_unreachable_server(self):
-        """Запрос к недоступному серверу — ConnectionError."""
-        with allure.step("Попытка запроса к недоступному серверу"):
+    def test_connection_error_on_unreachable_server(self, monkeypatch):
+        """Клиент пробрасывает ConnectionError наружу при сетевом сбое."""
+
+        with allure.step("Подменяем requests.get на функцию с сетевым сбоем"):
+            # Среда проверки может перехватывать сеть, поэтому сетевой сбой
+            # моделируем детерминированно: подменяем requests.get
+            def raise_connection_error(*args, **kwargs):
+                raise requests.exceptions.ConnectionError(
+                    "Соединение не установлено: сервер недоступен"
+                )
+
+            monkeypatch.setattr(requests, "get", raise_connection_error)
+
+        with allure.step("Создаём клиента для недоступного сервера"):
             bad_client = CourierAPIClient("http://127.0.0.1:59999/api", "test_token_123")
 
-        with allure.step("Ожидаем ConnectionError"):
-            with pytest.raises(requests.exceptions.ConnectionError):
+        with allure.step("Ожидаем ConnectionError при запросе"):
+            with pytest.raises(requests.exceptions.ConnectionError) as exc_info:
                 bad_client.get_courier_by_id(1)
+
+        allure.attach(
+            str(exc_info.value),
+            name="Текст исключения ConnectionError",
+            attachment_type=allure.attachment_type.TEXT,
+        )
